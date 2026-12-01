@@ -12,7 +12,7 @@ This repository is the public showcase. The cell itself lives in a private repos
 its architecture, its security design and its results, plus a small Go app (`shorty/`) that the cell works
 on in the demo.
 
-**Demo video:** _coming soon_ · **Live demo PR:** _coming soon_
+**Live demo:** issue [#1](https://github.com/janardhannallapati/agent-cell-showcase/issues/1) became PR [#2](https://github.com/janardhannallapati/agent-cell-showcase/pull/2) in **4 min 39 s for $0.50**: tests written first, review agent found no defects, CI green in round 1, merged through `cell merge`. · **Demo video:** _coming soon_
 
 ## In 30 seconds
 

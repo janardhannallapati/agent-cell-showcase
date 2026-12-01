@@ -1,0 +1,240 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="doc-version" content="1">
+<meta name="last-updated" content="2026-12-01 09:40 IST">
+<title>Agent Cell: demo video storyboard</title>
+<meta name="viewport" content="width=1920">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;650;750;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="storyboard.css">
+<!-- Rendered frame by frame by render.py: it calls window.seek(seconds) and takes a screenshot.
+     Opened in a browser on its own, it plays in real time. -->
+
+<section class="scene" id="s-title">
+  <h1>Agent Cell</h1>
+  <p class="lead">An AI coding agent that turns a GitHub issue into a reviewed, tested pull request,
+    <span class="accent-host">without ever holding a credential.</span></p>
+  <p class="byline">Janardhan Nallapati</p>
+</section>
+
+<section class="scene" id="s-problem">
+  <h2>Coding agents are fast. Their access is the risk.</h2>
+  <div class="risks">
+    <div class="risk item" data-at="1"><b>Push access</b><span>it can merge, force-push or delete branches</span></div>
+    <div class="risk item" data-at="1.6"><b>Your secrets</b><span>tokens and keys sit in its environment</span></div>
+    <div class="risk item" data-at="2.2"><b>Open network</b><span>anything it reads can leave the machine</span></div>
+  </div>
+  <p class="verdict-line item" data-line="2">One prompt-injected issue away from a supply-chain incident.</p>
+  <p class="verdict-line item accent-host" data-line="3" style="margin-top:18px">So the agent is treated as untrusted code.</p>
+</section>
+
+<section class="scene" id="s-arch">
+  <div class="shot-title">How the cell is built</div>
+  <div class="arch" style="right:640px">
+    <svg viewBox="0 0 1180 760" font-family="Inter, sans-serif">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#9aa6c3"/></marker>
+      </defs>
+      <g class="edge" data-step="0"><path d="M262 100 L418 300" stroke="#9aa6c3" stroke-width="3" fill="none" marker-end="url(#ah)"/></g>
+      <g class="edge" data-step="1"><path d="M722 320 C780 300 780 150 818 130" stroke="#9aa6c3" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <text x="742" y="215" fill="#9aa6c3" font-size="20">plain clone</text></g>
+      <g class="edge" data-step="2"><path d="M880 202 C860 260 800 330 724 355" stroke="#ff6b6b" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+        <text x="850" y="262" fill="#ff8a8a" font-size="21" font-weight="650">text patch only</text></g>
+      <g class="edge" data-step="3"><path d="M722 395 L818 395" stroke="#9aa6c3" stroke-width="3" fill="none" marker-end="url(#ah)"/></g>
+      <g class="edge" data-step="4"><path d="M570 432 L570 556" stroke="#9aa6c3" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <text x="584" y="502" fill="#9aa6c3" font-size="20">push (token stays here)</text>
+        <path d="M722 620 L818 620" stroke="#9aa6c3" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <path d="M985 682 L985 730 L130 730 L130 684" stroke="#4cd08a" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+        <text x="420" y="722" fill="#4cd08a" font-size="21" font-weight="650">green verdict only</text></g>
+
+      <g class="node" data-step="0"><rect x="0" y="40" width="260" height="124" rx="14" fill="#14223f" stroke="#6ea8ff" stroke-width="3"/>
+        <text x="130" y="92" text-anchor="middle" fill="#e8ecf6" font-size="26" font-weight="700">Owner approves</text>
+        <text x="130" y="128" text-anchor="middle" fill="#9aa6c3" font-size="21">spec hash stored</text></g>
+      <g class="node" data-step="1 2 3 4"><rect x="420" y="282" width="300" height="148" rx="14" fill="#2a2010" stroke="#ffb057" stroke-width="3"/>
+        <text x="570" y="338" text-anchor="middle" fill="#e8ecf6" font-size="27" font-weight="700">Harness</text>
+        <text x="570" y="372" text-anchor="middle" fill="#9aa6c3" font-size="21">holds the GitHub token</text>
+        <text x="570" y="402" text-anchor="middle" fill="#9aa6c3" font-size="21">scans every patch</text></g>
+      <g class="node" data-step="1 2"><rect x="820" y="0" width="340" height="200" rx="14" fill="#2b1214" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="10 7"/>
+        <text x="990" y="44" text-anchor="middle" fill="#ff8a8a" font-size="20" font-weight="650">rootless pod · egress firewall</text>
+        <rect x="850" y="66" width="280" height="110" rx="10" fill="#3a171a" stroke="#ff6b6b" stroke-width="2"/>
+        <text x="990" y="112" text-anchor="middle" fill="#e8ecf6" font-size="25" font-weight="700">Claude Code</text>
+        <text x="990" y="146" text-anchor="middle" fill="#9aa6c3" font-size="20">no GitHub token</text></g>
+      <g class="node" data-step="3"><rect x="820" y="330" width="340" height="130" rx="14" fill="#2b1214" stroke="#ff6b6b" stroke-width="3"/>
+        <text x="990" y="384" text-anchor="middle" fill="#e8ecf6" font-size="25" font-weight="700">Review agent</text>
+        <text x="990" y="418" text-anchor="middle" fill="#9aa6c3" font-size="20">read-only · diff + spec</text></g>
+      <g class="node" data-step="4"><rect x="420" y="558" width="300" height="124" rx="14" fill="#10261a" stroke="#4cd08a" stroke-width="3"/>
+        <text x="570" y="612" text-anchor="middle" fill="#e8ecf6" font-size="26" font-weight="700">Pull request</text>
+        <text x="570" y="646" text-anchor="middle" fill="#9aa6c3" font-size="21">lane label + review</text></g>
+      <g class="node" data-step="4"><rect x="820" y="558" width="340" height="124" rx="14" fill="#10261a" stroke="#4cd08a" stroke-width="3"/>
+        <text x="990" y="612" text-anchor="middle" fill="#e8ecf6" font-size="26" font-weight="700">CI gate</text>
+        <text x="990" y="646" text-anchor="middle" fill="#9aa6c3" font-size="21">tests · scan · lane → verdict</text></g>
+      <g class="node" data-step="4"><rect x="0" y="558" width="260" height="124" rx="14" fill="#14223f" stroke="#6ea8ff" stroke-width="3"/>
+        <text x="130" y="612" text-anchor="middle" fill="#e8ecf6" font-size="26" font-weight="700">cell merge</text>
+        <text x="130" y="646" text-anchor="middle" fill="#9aa6c3" font-size="21">refuses unless green</text></g>
+    </svg>
+  </div>
+  <div class="callouts">
+    <div class="callout" data-line="0" style="border-color:var(--owner)"><b>Approved spec</b>Its SHA-256 is stored; an edited issue is refused.</div>
+    <div class="callout" data-line="1" style="border-color:var(--jail)"><b>Jailed agent</b>Rootless Podman, 2 GB, 60 min, allowlisted egress. No credentials.</div>
+    <div class="callout" data-line="2" style="border-color:var(--jail)"><b>Text crosses back</b>git format-patch, scanned for tokens. Binaries refused.</div>
+    <div class="callout" data-line="3" style="border-color:var(--jail)"><b>Independent review</b>A second agent that never sees the writer's transcript.</div>
+    <div class="callout" data-line="4" style="border-color:var(--gh)"><b>One verdict</b>GitHub-hosted runners, no secrets, two CI rounds at most.</div>
+  </div>
+</section>
+
+<section class="scene" id="s-issue">
+  <div class="shot-title">The task: a real GitHub issue</div>
+  <div class="shot-wrap"><img src="assets/issue.png" data-from="100,180,1.0" data-to="150,330,1.3"></div>
+</section>
+
+<section class="scene" id="s-run">
+  <div class="shot-title">The live run, on the server</div>
+  <div class="clock">server time <b id="clock">03:42:47</b></div>
+  <div class="term" id="term"></div>
+</section>
+
+<section class="scene" id="s-pr">
+  <div class="shot-title" id="pr-title">The pull request the agent opened</div>
+  <div class="shot-wrap"><img id="pr-a" src="assets/pr.png"><img id="pr-b" src="assets/files.png">
+    <div class="hl" id="pr-hl"></div></div>
+</section>
+
+<section class="scene" id="s-ci">
+  <div class="shot-title">CI gate on GitHub-hosted runners</div>
+  <div class="shot-wrap"><img src="assets/run.png" data-from="0,200,0.8" data-to="440,330,1.45"></div>
+</section>
+
+<section class="scene" id="s-merge">
+  <div class="shot-title">Merged, through the cell</div>
+  <div class="term" id="term-merge" style="bottom:700px"></div>
+  <div class="shot-wrap item" data-at="2.2" style="top:430px; bottom:190px"><img src="assets/pr.png" data-from="230,215,1.3" data-to="230,215,1.3"></div>
+</section>
+
+<section class="scene" id="s-stats">
+  <h2>This run</h2>
+  <div class="stats">
+    <div class="stat item" data-at="0.6"><div class="n accent-host">4m 39s</div><div class="l">issue to green pull request</div></div>
+    <div class="stat item" data-at="1.0"><div class="n accent-gh">$0.50</div><div class="l">model cost: writer $0.32, review $0.18</div></div>
+    <div class="stat item" data-at="1.4"><div class="n">1 of 2</div><div class="l">CI rounds used</div></div>
+    <div class="stat item" data-at="1.8"><div class="n">+305</div><div class="l">lines, tests written first</div></div>
+  </div>
+  <p class="sub item" data-line="1">First real project: <b style="color:var(--text)">5 pull requests merged</b> for OIDC sign-in, sessions and multi-tenancy, on a private Go + PostgreSQL platform.</p>
+  <p class="sub item" data-line="2" style="margin-top:14px">The review agent <b class="accent-jail">blocked a login-CSRF gap</b> the spec had missed. It was fixed and re-reviewed, not bypassed.</p>
+</section>
+
+<section class="scene" id="s-end">
+  <h1 style="font-size:80px">github.com/janardhannallapati/<br><span class="accent-host">agent-cell-showcase</span></h1>
+  <p class="lead">Architecture, security design and this demo's issue, pull request and CI run.</p>
+  <p class="byline">Janardhan Nallapati · Claude Code · Podman · GitHub Actions · Go</p>
+</section>
+
+<div class="caption" id="caption"></div>
+<div class="progress" id="progress"></div>
+
+<script src="scenes.js"></script>
+<script>
+// ---- the real run, from the recorded terminal log (server time, UTC) ----
+const RUN = [
+  ["03:42:47", "$ cell approve agent-cell-showcase#1", "owner"],
+  ["03:42:47", "approved agent-cell-showcase#1 (sha256 291deb4dc256)", "owner"],
+  ["03:42:59", "$ cell run agent-cell-showcase#1", "owner"],
+  ["03:42:59", "Running as unit run-p2131947.service (agent.slice, delegated cgroup)", ""],
+  ["03:43:03", "round 1: writer running", "writer"],
+  ["03:45:44", "writer round 1: $0.32, 152 s, 11 turns; task so far $0.32", "writer"],
+  ["03:45:51", "review agent running", "review"],
+  ["03:46:29", "review round 1: $0.18, 30 s, 10 turns; task so far $0.50", "review"],
+  ["03:46:35", "PR #2 at a88a0d9: waiting for gate / verdict (round 1 of 2)", "gh"],
+  ["03:47:38", "green. Merge with: cell merge agent-cell-showcase 2", "gh"],
+  ["03:47:39", "Finished with result: success · service runtime 4min 39.685s", ""],
+];
+const MERGE = [
+  ["03:51:53", "$ cell merge agent-cell-showcase 2", "owner"],
+  ["03:52:02", "merged #2 at a88a0d9", "gh"],
+];
+const sec = (h) => { const [a, b, c] = h.split(":").map(Number); return a * 3600 + b * 60 + c; };
+const fmt = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, Math.floor(s) % 60].map((n) => String(n).padStart(2, "0")).join(":");
+function fillTerm(el, rows) {
+  el.innerHTML = rows.map(([ts, text, k]) => `<div class="ln k-${k}"><span class="ts">${ts}</span>  ${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>`).join("");
+}
+fillTerm(document.getElementById("term"), RUN);
+fillTerm(document.getElementById("term-merge"), MERGE);
+
+const S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const fade = (u, dur, f = 0.45) => clamp(u / f) * clamp((dur - u) / f);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// pan/zoom a screenshot: view = [x, y, scale] (image px at the top-left, CSS px per image px)
+function view(img, v) { img.style.transform = `translate(${-v[0] * v[2]}px, ${-v[1] * v[2]}px) scale(${v[2]})`; }
+function panZoom(img, k) {
+  const a = img.dataset.from.split(",").map(Number), b = img.dataset.to.split(",").map(Number);
+  view(img, a.map((x, i) => lerp(x, b[i], ease(k))));
+}
+function lineStartLocal(s, i) { return s.lines[i].start - s.start; }
+
+function seek(t) {
+  for (const s of SCENES) {
+    const el = document.getElementById("s-" + s.id), u = t - s.start;
+    const on = u >= 0 && u < s.dur;
+    el.style.opacity = on ? fade(u, s.dur) : 0;
+    if (!on) continue;
+    el.querySelectorAll(".item[data-at]").forEach((n) => n.style.opacity = clamp((u - +n.dataset.at) / 0.4));
+    el.querySelectorAll(".item[data-line], .callout[data-line]").forEach((n) => n.style.opacity = clamp((u - lineStartLocal(s, +n.dataset.line) + 0.2) / 0.4));
+    el.querySelectorAll(".shot-wrap img[data-from]").forEach((img) => panZoom(img, u / s.dur));
+    if (s.id === "arch") {
+      let step = -1; s.lines.forEach((l, i) => { if (t >= l.start - 0.2) step = i; });
+      el.querySelectorAll(".node, .edge").forEach((n) => {
+        const steps = n.dataset.step.split(" ").map(Number);
+        const seen = steps.some((x) => x <= step), now = steps.includes(step);
+        n.style.opacity = now ? 1 : seen ? 0.55 : 0.12;
+      });
+    }
+    if (s.id === "run") {
+      // map the real 4 min 52 s onto the scene, keyed to the narration lines
+      const marks = [[sec("03:42:47"), 0.3], [sec("03:43:03"), lineStartLocal(s, 1) - 0.2], [sec("03:45:44"), lineStartLocal(s, 1) + 2.6],
+        [sec("03:45:51"), lineStartLocal(s, 2) - 0.1], [sec("03:46:29"), lineStartLocal(s, 2) + 1.6],
+        [sec("03:46:35"), lineStartLocal(s, 3) + 0.6], [sec("03:47:39"), s.dur - 1.4]];
+      let real = marks[0][0];
+      for (let i = 0; i < marks.length - 1; i++) {
+        const [r0, l0] = marks[i], [r1, l1] = marks[i + 1];
+        if (u >= l0) real = u >= l1 ? r1 : lerp(r0, r1, (u - l0) / (l1 - l0));
+      }
+      document.getElementById("clock").textContent = fmt(real);
+      el.querySelectorAll(".ln").forEach((n, i) => n.style.opacity = sec(RUN[i][0]) <= real + 0.5 ? 1 : 0);
+    }
+    if (s.id === "merge") {
+      el.querySelectorAll(".ln").forEach((n, i) => n.style.opacity = u > 0.4 + i * 1.2 ? 1 : 0);
+    }
+    if (s.id === "pr") {
+      // first half: the conversation (commits: tests first, then code; the lane label); second half: the diff
+      const a = document.getElementById("pr-a"), b = document.getElementById("pr-b"), hl = document.getElementById("pr-hl");
+      const split = lineStartLocal(s, 1) - 0.3, k = clamp((u - split) / 0.5);
+      a.style.opacity = 1 - k; b.style.opacity = k;
+      document.getElementById("pr-title").textContent = k < 0.5 ? "The pull request: tests first, then code" : "The diff, with the lane label checked by CI";
+      if (k < 0.5) {
+        const v = [300, 640, lerp(1.25, 1.35, ease(u / split))]; view(a, v);
+        // the two commits (image px), highlighted
+        const r = [370, 740, 1000, 110];
+        Object.assign(hl.style, { left: (r[0] - v[0]) * v[2] + "px", top: (r[1] - v[1]) * v[2] + "px", width: r[2] * v[2] + "px", height: r[3] * v[2] + "px", opacity: clamp((u - 1) / 0.4) });
+      } else {
+        const v = [420, lerp(480, 560, ease((u - split) / (s.dur - split))), 0.95]; view(b, v);
+        hl.style.opacity = 0;
+      }
+    }
+  }
+  // captions
+  const cap = document.getElementById("caption");
+  let text = "";
+  for (const s of SCENES) for (const l of s.lines) if (t >= l.start && t < l.end + 0.25) text = l.text;
+  if (cap.dataset.text !== text) { cap.dataset.text = text; cap.innerHTML = text ? `<span style="opacity:1">${text}</span>` : ""; }
+  document.getElementById("progress").style.width = (100 * t / TOTAL) + "%";
+}
+window.seek = seek;
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+if (!location.search.includes("render")) {
+  const t0 = performance.now();
+  window.ready.then(function loop() { const t = (performance.now() - t0) / 1000; seek(t % TOTAL); requestAnimationFrame(loop); });
+}
+</script>
