@@ -1,0 +1,68 @@
+/* Storyboard for the demo video. Rendered frame by frame by render.py at 1920x1080. */
+:root {
+  --bg: #0b1020;
+  --panel: #131a2e;
+  --line: #24304f;
+  --text: #e8ecf6;
+  --muted: #9aa6c3;
+  --owner: #6ea8ff;   /* blue: the owner */
+  --host: #ffb057;    /* orange: trusted harness */
+  --jail: #ff6b6b;    /* red: untrusted agent */
+  --gh: #4cd08a;      /* green: GitHub */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
+  font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.scene { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; justify-content: center; padding: 96px 140px 170px; }
+.scene h1 { font-size: 92px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.scene h2 { font-size: 60px; font-weight: 750; letter-spacing: -0.015em; line-height: 1.1; margin-bottom: 36px; }
+.scene p.lead { font-size: 38px; color: var(--muted); line-height: 1.4; max-width: 1450px; margin-top: 32px; }
+.byline { font-size: 30px; color: var(--muted); margin-top: 56px; }
+.accent-owner { color: var(--owner); } .accent-host { color: var(--host); }
+.accent-jail { color: var(--jail); } .accent-gh { color: var(--gh); }
+
+.item { opacity: 0; }
+.risks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 20px; }
+.risk { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 40px 36px; }
+.risk b { display: block; font-size: 40px; margin-bottom: 12px; }
+.risk span { font-size: 28px; color: var(--muted); line-height: 1.4; }
+.verdict-line { font-size: 40px; margin-top: 56px; font-weight: 650; }
+
+/* Screenshot scenes: a framed browser shot that pans and zooms toward a focus region. */
+.shot-wrap { position: absolute; left: 140px; right: 140px; top: 150px; bottom: 190px; border-radius: 16px; overflow: hidden;
+  border: 2px solid var(--line); background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.shot-wrap img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.shot-title { position: absolute; left: 140px; top: 64px; font-size: 44px; font-weight: 750; }
+.hl { position: absolute; border: 5px solid var(--host); border-radius: 10px; box-shadow: 0 0 0 9999px rgba(11,16,32,.35); opacity: 0; }
+
+/* Architecture */
+.arch { position: absolute; left: 100px; right: 100px; top: 140px; bottom: 190px; display: flex; align-items: center; justify-content: center; }
+.arch svg { width: 100%; height: 100%; }
+.callouts { position: absolute; right: 120px; top: 130px; width: 540px; display: flex; flex-direction: column; gap: 12px; }
+.callout { background: var(--panel); border-left: 8px solid var(--host); border-radius: 12px; padding: 14px 22px; font-size: 23px; line-height: 1.32; opacity: 0; }
+.callout b { display: block; font-size: 26px; margin-bottom: 2px; }
+
+/* Terminal replay of the real run */
+.term { position: absolute; left: 140px; right: 140px; top: 150px; bottom: 190px; background: #05070d; border: 2px solid var(--line);
+  border-radius: 16px; padding: 34px 40px; font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 25px; line-height: 1.55; overflow: hidden; }
+.term .ln { white-space: pre-wrap; opacity: 0; color: #cfd6e6; }
+.term .ln .ts { color: #5d6a8a; }
+.term .ln.k-writer { color: var(--jail); } .term .ln.k-review { color: #c9a7ff; }
+.term .ln.k-gh { color: var(--gh); } .term .ln.k-owner { color: var(--owner); }
+.clock { position: absolute; right: 170px; top: 72px; font-size: 32px; color: var(--muted); }
+.clock b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 12px; }
+.stat { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 34px 30px; }
+.stat .n { font-size: 68px; font-weight: 800; letter-spacing: -0.02em; }
+.stat .l { font-size: 26px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+.sub { font-size: 32px; color: var(--muted); margin-top: 44px; line-height: 1.45; }
+
+/* Caption bar */
+.caption { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(to top, rgba(5,7,13,.96), rgba(5,7,13,.75)); border-top: 1px solid var(--line); }
+.caption { padding: 0 400px 0 140px; } /* room on the right for the face bubble */
+.caption span { font-size: 34px; font-weight: 550; text-align: center; line-height: 1.35; }
+.progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--host); }

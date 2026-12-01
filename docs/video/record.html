@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="doc-version" content="1">
+<meta name="last-updated" content="2026-12-01 10:05 IST">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record the voice-over: Agent Cell demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="record.css">
+
+<header>
+  <h1>Record the voice-over</h1>
+  <p>Press <b>Record</b>. After a 3-second countdown the demo plays and your camera and microphone record from the same moment,
+    so your voice lines up with the scenes. Read the large line; the dim one below is next. Stop any time and try again.</p>
+</header>
+
+<main>
+  <section class="stage" aria-label="Demo video and script">
+    <video id="demo" src="out/demo-silent.mp4" muted playsinline preload="auto"></video>
+    <div class="countdown" id="countdown" aria-live="assertive"></div>
+    <div class="prompter" aria-live="polite">
+      <p class="now" id="now">Press Record when you are ready.</p>
+      <p class="next" id="next"></p>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="cam"><video id="cam" muted playsinline autoplay></video></div>
+    <div class="meter" aria-hidden="true"><div id="level"></div></div>
+    <p class="hint" id="levelHint">Microphone level</p>
+
+    <label>Camera <select id="camSel"></select></label>
+    <label>Microphone <select id="micSel"></select></label>
+
+    <div class="buttons">
+      <button id="rec" class="primary" disabled>Record</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <p class="status" id="status" role="status">Allow the camera and microphone when Chrome asks.</p>
+
+    <h2>Takes</h2>
+    <ol id="takes" class="takes"></ol>
+  </aside>
+</main>
+
+<details class="tips">
+  <summary>Tips for a good take</summary>
+  <ul>
+    <li>Face a window or a lamp; light from behind makes a silhouette.</li>
+    <li>Put the camera at eye level and sit about an arm's length away. The video shows your face in a circle, so keep your head near the middle.</li>
+    <li>A wired headset microphone or your phone's earbuds beat a laptop microphone. Close the door and mute notifications.</li>
+    <li>You don't have to read word for word. Say it your way, but finish each line before the next one turns bright.</li>
+    <li>Send Claude the file name of your best take (it lands in Downloads). The number in the name is the sync offset; leave it as it is.</li>
+  </ul>
+</details>
+
+<script src="scenes.js"></script>
+<script src="record.js"></script>
