@@ -58,4 +58,5 @@ lane = "risky"
 why = "dependency manifests (only a reviewed patch bump is fast, and that is a label, not a path)"
 paths = ["**/go.mod", "**/go.sum", "**/package.json", "**/package-lock.json", "**/pnpm-lock.yaml",
          "**/requirements*.txt", "**/requirements/**", "**/constraints*.txt", "**/pyproject.toml",
-         "**/uv.lock"]
+         "**/uv.lock", "**/go.work", "**/go.work.sum", "**/vendor/**",
+         "**/.npmrc", "**/pnpm-workspace.yaml"]
