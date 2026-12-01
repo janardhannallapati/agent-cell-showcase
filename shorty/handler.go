@@ -11,9 +11,17 @@ import (
 //
 //	POST /links      {"url": "https://..."}  -> 201 {"code": "...", "short": "/r/..."}
 //	GET  /r/{code}                           -> 302 to the stored URL, or 404
+//
+// POST /links is limited per client IP (burst 5, 1 token a second); over the
+// limit it answers 429 with Retry-After. GET /r/{code} is not limited.
 func Handler(s *Store) http.Handler {
+	return HandlerWithLimiter(s, NewLimiter(DefaultBurst, DefaultPerSecond, DefaultIdle))
+}
+
+// HandlerWithLimiter is Handler with l limiting POST /links.
+func HandlerWithLimiter(s *Store, l *Limiter) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /links", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /links", l.limit(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			URL string `json:"url"`
 		}
@@ -32,7 +40,7 @@ func Handler(s *Store) http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusCreated, map[string]string{"code": code, "short": "/r/" + code})
-	})
+	}))
 	mux.HandleFunc("GET /r/{code}", func(w http.ResponseWriter, r *http.Request) {
 		target, err := s.Lookup(r.PathValue("code"))
 		if errors.Is(err, ErrNotFound) {
