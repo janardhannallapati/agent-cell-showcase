@@ -1,0 +1,4 @@
+/shorty-bin
+*.test
+/personal/
+__pycache__/

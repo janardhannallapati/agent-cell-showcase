@@ -1,0 +1,61 @@
+# Factory change-lane rules. Every product gets these; a product adds its own in .factory/lanes.toml.
+#
+# A changed file takes the HIGHEST lane of every rule it matches. A file no rule matches is "standard".
+# So a product rule can only make a path stricter, never looser, and the whole change takes the
+# highest lane of its files. Lanes, lowest first: fast, standard, risky (design page, "Change lanes").
+#
+# Matching ignores case. Globs: "*" stays inside one folder, "**/" is zero or more folders, a trailing "/**" is everything below.
+
+[[rule]]
+lane = "fast"
+why = "docs, copy, styles and tests only"
+paths = ["**/*.md", "docs/**", "**/*.css", "**/*.txt",
+         "**/*_test.go", "**/*.test.*", "**/*.spec.*", "**/testdata/**"]
+# Not "**/tests/**": helpers such as conftest.py run code inside CI, so they stay standard.
+
+[[rule]]
+lane = "risky"
+why = "CI, build and release scripts"
+paths = [".github/**", "**/Makefile", "**/GNUmakefile", "**/*.mk", "**/Dockerfile*", "**/*.Dockerfile",
+         "**/Containerfile*", "deploy/**", "scripts/**", "**/compose*.y*ml", "**/docker-compose*.y*ml",
+         "**/CODEOWNERS"]
+
+[[rule]]
+lane = "risky"
+why = "schema migrations and raw SQL"
+paths = ["**/migrations/**", "**/*.sql"]
+
+[[rule]]
+lane = "risky"
+why = "sign-in, permissions, tenancy and row-level security"
+paths = ["**/auth/**", "**/authn/**", "**/authz/**", "**/oidc/**", "**/session/**",
+         "**/tenancy/**", "**/rls/**", "**/*auth*", "**/*login*", "**/*signin*"]
+
+[[rule]]
+lane = "risky"
+why = "personal data, consent and Terms"
+paths = ["**/consent/**", "**/terms/**", "**/privacy/**", "**/pii/**"]
+
+[[rule]]
+lane = "risky"
+why = "payments and entitlements"
+paths = ["**/payments/**", "**/billing/**", "**/entitlements/**"]
+
+[[rule]]
+lane = "risky"
+why = "secrets and environment"
+paths = ["**/.env*", "**/*secret*", "**/*.pem", "**/*.key", "**/.gitleaks.toml", "**/.trivyignore*",
+         "**/.semgrepignore"]
+
+[[rule]]
+lane = "risky"
+why = "agent rules and the lane rules themselves"
+paths = ["**/CLAUDE*.md", "**/AGENTS*.md", ".claude/**", "**/.claude/**", ".factory/**",
+         "gate/**", "cell/**"]
+
+[[rule]]
+lane = "risky"
+why = "dependency manifests (only a reviewed patch bump is fast, and that is a label, not a path)"
+paths = ["**/go.mod", "**/go.sum", "**/package.json", "**/package-lock.json", "**/pnpm-lock.yaml",
+         "**/requirements*.txt", "**/requirements/**", "**/constraints*.txt", "**/pyproject.toml",
+         "**/uv.lock"]

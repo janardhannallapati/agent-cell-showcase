@@ -1,0 +1,17 @@
+# Thin caller: the gate (gate.yml) runs the Makefile, a vulnerability scan and the lane check, and
+# decides one check, "gate / verdict". The agent cell reads only that job and "gate / lane".
+name: ci
+"on":
+  push: { branches: [main] }
+  pull_request: { types: [opened, synchronize, reopened, labeled, unlabeled] }
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions: {}
+
+jobs:
+  gate:
+    uses: ./.github/workflows/gate.yml
+    permissions: { contents: read }

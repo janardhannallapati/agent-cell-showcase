@@ -1,0 +1,79 @@
+# A public, self-contained copy of the software factory's shared gate (the original is private).
+# GitHub-hosted runners only: agent code runs in CI, so CI is part of the sandbox. No secrets.
+name: gate
+"on":
+  workflow_call: {}
+
+permissions: {}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with: { go-version-file: go.mod, cache: false }
+      - run: make ci-checks
+
+  security:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with: { go-version-file: go.mod, cache: false }
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+
+  lane:
+    # Pull requests only: the PR's lane: label must be at least the lane its files need.
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 5
+    outputs:
+      lane: ${{ steps.lane.outputs.lane }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: lane
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        # The checker and its rules come from the BASE commit, so a pull request cannot change
+        # the code that judges it.
+        run: |
+          mkdir -p "$RUNNER_TEMP/lanes"
+          git show "$BASE:.factory/lanes.py" > "$RUNNER_TEMP/lanes/lanes.py"
+          git show "$BASE:.factory/lanes.default.toml" > "$RUNNER_TEMP/lanes/lanes.default.toml"
+          python3 "$RUNNER_TEMP/lanes/lanes.py" check --base "$BASE" --head "$HEAD" --labels-json "$LABELS" --repo "$GITHUB_WORKSPACE"
+
+  verdict:
+    if: ${{ always() }}
+    needs: [checks, security, lane]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Decide
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+        run: |
+          fail=0
+          result() { jq -r --arg j "$1" '.[$j].result // "missing"' <<<"$NEEDS"; }
+          for job in checks security; do
+            r="$(result "$job")"
+            if [ "$r" != success ]; then echo "::error::$job is $r"; fail=1; fi
+          done
+          r="$(result lane)"
+          if [ "$IS_PR" = true ] && [ "$r" != success ]; then echo "::error::lane is $r"; fail=1; fi
+          if [ "$IS_PR" != true ] && [ "$r" != skipped ]; then echo "::error::lane is $r outside a pull request"; fail=1; fi
+          if [ "$fail" = 0 ]; then echo "gate passed"; fi
+          exit "$fail"
