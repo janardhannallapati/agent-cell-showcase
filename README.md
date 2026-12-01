@@ -25,6 +25,7 @@ on in the demo.
 ## Architecture
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   subgraph Owner["Owner"]
     I["GitHub issue<br/>Goal + Done when"]
